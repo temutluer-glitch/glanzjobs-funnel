@@ -103,6 +103,9 @@ section[data-gj=page]{display:block;min-height:100vh;padding:0 0 44px}
 [data-gj=page] .fn-check .w-checkbox-input{position:static;display:block;float:none;flex:none;width:20px;height:20px;margin:2px 0 0;opacity:1;accent-color:var(--gj-ok);cursor:pointer}
 [data-gj=page] .fn-check .w-form-label{margin:0;font-weight:500;cursor:pointer}
 [data-gj=page] .fn-check a{color:var(--gj-fg)}
+/* 16: Hinweiszeile statt Pflicht-Haken, gleiche kleine Schrift wie die Haken-Beschriftung */
+[data-gj=page] [data-gj=ds-hinweis]{margin:8px 0 0;color:var(--gj-muted);font-size:14px;line-height:1.45;font-weight:500}
+[data-gj=page] [data-gj=ds-hinweis] a{color:var(--gj-fg)}
 
 /* Notizen */
 [data-gj=page] .fn-note{margin:22px 0 0;text-align:center;color:var(--gj-muted);font-size:14px;line-height:1.5}

@@ -1,6 +1,11 @@
 /* GlanzJobs Bewerbungsfunnel: Laufzeit-Logik der Webflow-Vorlage "Stellen Template".
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
+   Version 16 (2026-11-23): Talentpool. Der Pflicht-Haken "Datenschutzbestimmungen gelesen und akzeptiert" entfaellt: Kaestchen
+   f-datenschutz bleibt verborgen im Formular (nicht Pflicht, nie angehakt), davor die Hinweiszeile [data-gj=ds-hinweis] mit Link auf die
+   Datenschutzerklaerung der Stelle. Darunter der freiwillige Talentpool-Haken #f-talentpool (nie vorab gesetzt, nie Pflicht, jede Stelle)
+   mit Link "Details" auf bewerber-werk.de/datenschutz-talentpool. Antwort nur als Formularfelder talentpool ("ja"/"nein") und
+   talentpool_text (Textfassung, z. B. v1-2026-11) fuer das Partnerportal; lead_json (LeadTable) ohne talentpool und ohne datenschutz.
    Version 15.1 (2026-11-07): KA-Nummer der Kampagne als verstecktes Formularfeld "ka" (wie erfassung.js aus #gj-config data-k="ka",
    sonst #gj-ka), damit das Partnerportal die Bewerbung der Kampagne zuordnet (Agency Hub PROJ-33). "ka" gehoert nicht in lead_json
    (LEAD_SKIP), das Paket an LeadTable bleibt unveraendert. Sonst alles wie Version 15.
@@ -131,8 +136,32 @@
     if (safeUrl(C.ds)) links += '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutz</a>';
     legal.innerHTML = html + (links ? "<br>" + links : "");
   }
-  var dsLabel = q('[data-gj="f-datenschutz"] .w-form-label');
-  if (dsLabel) dsLabel.innerHTML = (safeUrl(C.ds) ? '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutzbestimmungen</a>' : "Datenschutzbestimmungen") + " gelesen und akzeptiert";
+  /* 16: Kein Pflicht-Haken mehr. Das Kaestchen f-datenschutz bleibt im Formular (aeltere Pruefskripte), ist aber verborgen, nicht
+     Pflicht und nie angehakt. An seiner Stelle steht die Hinweiszeile mit Link auf die Datenschutzerklaerung der Stelle. */
+  var dsWrap = q('[data-gj="f-datenschutz"]'), dsBox = document.getElementById("f-datenschutz");
+  if (dsBox) { dsBox.removeAttribute("required"); dsBox.required = false; dsBox.checked = false; dsBox.setAttribute("tabindex", "-1"); }
+  if (dsWrap) {
+    dsWrap.style.display = "none"; dsWrap.setAttribute("aria-hidden", "true");
+    var dsHint = document.createElement("p"); dsHint.setAttribute("data-gj", "ds-hinweis");
+    dsHint.innerHTML = "Informationen zur Verarbeitung deiner Daten findest du in den " +
+      (safeUrl(C.ds) ? '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>' : "Datenschutzhinweisen") + ".";
+    dsWrap.parentNode.insertBefore(dsHint, dsWrap);
+  }
+  /* 16: Freiwilliger Talentpool-Haken unter der Hinweiszeile, auf jeder Stelle. Nie vorab gesetzt, nie Pflicht. Das Kaestchen heisst
+     talentpool_haken (Webflow schickt Kaestchen nur als true/false); die Antwort fuer das Partnerportal steht in den versteckten Feldern
+     talentpool ("ja"/"nein") und talentpool_text (Kennung der Textfassung). Neue Textfassung = neue Kennung. */
+  var TP_TEXT = "v1-2026-11", TP_URL = "https://bewerber-werk.de/datenschutz-talentpool";
+  if (dsWrap) {
+    var tpWrap = document.createElement("label"); tpWrap.setAttribute("data-gj", "f-talentpool"); tpWrap.className = "w-checkbox fn-check";
+    tpWrap.innerHTML = '<input type="checkbox" id="f-talentpool" name="talentpool_haken" data-name="talentpool_haken" class="w-checkbox-input">' +
+      '<span class="w-form-label">Ich willige ein, dass meine Bewerbungsdaten für maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden dürfen. ' +
+      '<a href="' + TP_URL + '" target="_blank" rel="noopener">Details</a></span>';
+    dsWrap.parentNode.insertBefore(tpWrap, dsWrap.nextSibling);
+  }
+  function talentpoolFields() {
+    var b = document.getElementById("f-talentpool"); if (!b) return;
+    setField("talentpool", b.checked ? "ja" : "nein"); setField("talentpool_text", TP_TEXT);
+  }
 
   /* ---------- Kontaktfelder: Platzhalter, Namensfeld spalten, Pflicht nur auf dem sichtbaren Feld ---------- */
   function setAttrs(el, attrs) { if (el) Object.keys(attrs).forEach(function (a) { el.setAttribute(a, attrs[a]); }); }
@@ -454,6 +483,9 @@
   }
   function writeAll() { Object.keys(V).forEach(function (key) { setField(key, V[key]); }); }
   writeAll(); var end = Date.now() + 5000; var iv = setInterval(function () { writeAll(); if (Date.now() > end) clearInterval(iv); }, 300);
+  /* 16: Talentpool-Felder sofort, bei jeder Aenderung des Kaestchens und noch einmal beim Absenden (prepareSubmit) */
+  talentpoolFields();
+  document.addEventListener("change", function (e) { if (e.target && e.target.id === "f-talentpool") talentpoolFields(); }, true);
   /* Formly loest das Absenden ueber jQuery aus, dabei feuert kein natives submit-Ereignis. Deshalb zusaetzlich am Klick auf den
      Absenden-Knopf und an der Eingabetaste im letzten Schritt ansetzen. */
   /* Zielpaket fuer den LeadTable-Webhook: NUR Antworten (Schluessel = Frage-ID, Mehrfachauswahl als "A; B") plus Kontaktdaten. */
@@ -473,7 +505,7 @@
     var out = { vorname: ((fVor && fVor.value) || "").trim(), nachname: ((fNach && fNach.value) || "").trim(),
                 telefon: val("f-telefon"), email: val("f-email"), plz_ort: val("f-plz-ort") };
     var a = answers(); Object.keys(a).forEach(function (key) { out[key] = a[key]; });
-    var ds = document.getElementById("f-datenschutz"); if (ds) out.datenschutz = ds.checked ? "true" : "false";
+    /* 16: kein "datenschutz" mehr (es gibt keine Zustimmung mehr); "talentpool" geht nie an LeadTable, nur ans Portal. */
     /* Werbe- und Technikfelder (Attribution) mitgeben, Stellen-Angaben und Ziel-Adresse nicht. */
     Object.keys(V).forEach(function (key) { if (!LEAD_SKIP[key] && V[key] != null && V[key] !== "") out[key] = V[key]; });
     if (tof) out.time_on_funnel = tof;
@@ -491,7 +523,7 @@
     splitName();
     var tel = document.getElementById("f-telefon"); if (tel && tel.value.trim()) tel.value = toE164(tel.value);
     var tof = String(Math.round((Date.now() - Number(start)) / 1000));
-    setField("time_on_funnel", tof); writeAll();
+    setField("time_on_funnel", tof); writeAll(); talentpoolFields();
     try { setField("lead_json", JSON.stringify(buildLead(tof))); } catch (e) {}
   }
   document.addEventListener("submit", prepareSubmit, true);
@@ -590,7 +622,7 @@
   /* ---------- Verlassen-Warnung ---------- */
   var dirty = false, safe = false;
   ["pointerdown", "keydown", "input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { dirty = true; }, { capture: true, passive: true }); });
-  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"]')) safe = true; }, true);
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="f-talentpool"] a')) safe = true; }, true);
   document.addEventListener("submit", function () { safe = true; }, true);
   window.addEventListener("beforeunload", function (e) { if (!dirty || safe) return; e.preventDefault(); e.returnValue = ""; });
 })();
