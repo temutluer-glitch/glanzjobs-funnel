@@ -23,12 +23,12 @@ Beim Absenden schreibt funnel.js das fertige Zielpaket als JSON-Text in das vers
 ## Version 16 (2026-11-23): Talentpool-Einwilligung
 
 - Der Pflicht-Haken "Datenschutzbestimmungen gelesen und akzeptiert" entfaellt. Das Kaestchen `#f-datenschutz` bleibt im Formular (damit aeltere Pruefskripte nicht brechen), ist aber verborgen, nicht Pflicht und nie angehakt; Webflow schickt `datenschutz` deshalb immer als false.
-- An seiner Stelle steht die Hinweiszeile `[data-gj=ds-hinweis]`: "Informationen zur Verarbeitung deiner Daten findest du in den Datenschutzhinweisen." mit Link auf die Datenschutzerklaerung der Stelle (ohne gueltige Adresse nur Text).
-- Darunter der freiwillige Talentpool-Haken `#f-talentpool` in `[data-gj=f-talentpool]` (nie vorab gesetzt, nie Pflicht, auf jeder Stelle, kein Schalter). Text: "Ich willige ein, dass meine Bewerbungsdaten fuer maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden duerfen." plus Link "Details" auf https://bewerber-werk.de/datenschutz-talentpool (neuer Tab).
+- Die Hinweiszeile `[data-gj=ds-hinweis]` "Informationen zur Verarbeitung deiner Daten findest du in den Datenschutzhinweisen." mit Link auf die Datenschutzerklaerung der Stelle (ohne gueltige Adresse nur Text) steht in der Fusszeile direkt ueber dem Copyright, also auf jedem Schritt (Wunsch Timur 23.11. nach Ansicht der Testadresse).
+- Direkt unter dem Feld E-Mail steht der freiwillige Talentpool-Haken `#f-talentpool` in `[data-gj=f-talentpool]` (nie vorab gesetzt, nie Pflicht, auf jeder Stelle, kein Schalter). Text: "Ich willige ein, dass meine Bewerbungsdaten fuer maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden duerfen." plus Link "Details" auf https://bewerber-werk.de/datenschutz-talentpool (neuer Tab).
 - Formularfelder fuer das Partnerportal: `talentpool` ("ja"/"nein", gesetzt beim Laden, bei jeder Aenderung und beim Absenden in prepareSubmit, also auch bei Enter) und `talentpool_text` (Kennung der Textfassung, jetzt `v1-2026-11`; neue Textfassung = neue Kennung). Das sichtbare Kaestchen heisst `talentpool_haken` (Webflow schickt es als true/false; nicht auswerten).
 - `lead_json` (LeadTable) enthaelt weder `talentpool` noch `datenschutz`. Make reicht nur `lead_json` weiter, LeadTable sieht die Antwort also nicht.
 - Die Links "Details" und "Datenschutzhinweisen" loesen die Verlassen-Warnung nicht aus (wie die Fusszeilen-Links).
-- funnel.css: Hinweiszeile in gleicher kleiner Schrift wie die Haken-Beschriftung (14 px, Gewicht 500, Farbe --gj-muted).
+- funnel.css: Hinweiszeile in der Schrift der Fusszeile (13 px, Farbe --gj-muted, Link fett wie Impressum/Datenschutz). Die Haken-Beschriftung nutzt die bestehende Einwilligungs-Regel .fn-check (14 px).
 - Lokal geprueft (Kopie dreier Live-Stellen: ohne Verzweigung, mit Verzweigung, grosser Funnel; Absenden an Webflow im Test abgebrochen): Felder und lead_json wie oben, Absenden ohne Haken ohne Meldung (Logikmodus), Enter setzt `talentpool`, Klick auf "Details" schaltet den Haken nicht um.
 
 ## Version 15.1 (2026-11-07): KA-Nummer im Formular

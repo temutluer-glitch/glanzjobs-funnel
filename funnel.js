@@ -2,9 +2,9 @@
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
    Version 16 (2026-11-23): Talentpool. Der Pflicht-Haken "Datenschutzbestimmungen gelesen und akzeptiert" entfaellt: Kaestchen
-   f-datenschutz bleibt verborgen im Formular (nicht Pflicht, nie angehakt), davor die Hinweiszeile [data-gj=ds-hinweis] mit Link auf die
-   Datenschutzerklaerung der Stelle. Darunter der freiwillige Talentpool-Haken #f-talentpool (nie vorab gesetzt, nie Pflicht, jede Stelle)
-   mit Link "Details" auf bewerber-werk.de/datenschutz-talentpool. Antwort nur als Formularfelder talentpool ("ja"/"nein") und
+   f-datenschutz bleibt verborgen im Formular (nicht Pflicht, nie angehakt); die Hinweiszeile [data-gj=ds-hinweis] mit Link auf die
+   Datenschutzerklaerung der Stelle steht in der Fusszeile ueber dem Copyright. Direkt unter dem Feld E-Mail der freiwillige Talentpool-Haken
+   #f-talentpool (nie vorab gesetzt, nie Pflicht, jede Stelle) mit Link "Details" auf bewerber-werk.de/datenschutz-talentpool. Antwort nur als Formularfelder talentpool ("ja"/"nein") und
    talentpool_text (Textfassung, z. B. v1-2026-11) fuer das Partnerportal; lead_json (LeadTable) ohne talentpool und ohne datenschutz.
    Version 15.1 (2026-11-07): KA-Nummer der Kampagne als verstecktes Formularfeld "ka" (wie erfassung.js aus #gj-config data-k="ka",
    sonst #gj-ka), damit das Partnerportal die Bewerbung der Kampagne zuordnet (Agency Hub PROJ-33). "ka" gehoert nicht in lead_json
@@ -137,26 +137,29 @@
     legal.innerHTML = html + (links ? "<br>" + links : "");
   }
   /* 16: Kein Pflicht-Haken mehr. Das Kaestchen f-datenschutz bleibt im Formular (aeltere Pruefskripte), ist aber verborgen, nicht
-     Pflicht und nie angehakt. An seiner Stelle steht die Hinweiszeile mit Link auf die Datenschutzerklaerung der Stelle. */
+     Pflicht und nie angehakt. Die Hinweiszeile mit Link auf die Datenschutzerklaerung der Stelle steht in der Fusszeile ueber dem
+     Copyright (Wunsch Timur 23.11.), also auf jedem Schritt. */
   var dsWrap = q('[data-gj="f-datenschutz"]'), dsBox = document.getElementById("f-datenschutz");
   if (dsBox) { dsBox.removeAttribute("required"); dsBox.required = false; dsBox.checked = false; dsBox.setAttribute("tabindex", "-1"); }
-  if (dsWrap) {
-    dsWrap.style.display = "none"; dsWrap.setAttribute("aria-hidden", "true");
-    var dsHint = document.createElement("p"); dsHint.setAttribute("data-gj", "ds-hinweis");
-    dsHint.innerHTML = "Informationen zur Verarbeitung deiner Daten findest du in den " +
-      (safeUrl(C.ds) ? '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>' : "Datenschutzhinweisen") + ".";
-    dsWrap.parentNode.insertBefore(dsHint, dsWrap);
-  }
-  /* 16: Freiwilliger Talentpool-Haken unter der Hinweiszeile, auf jeder Stelle. Nie vorab gesetzt, nie Pflicht. Das Kaestchen heisst
+  if (dsWrap) { dsWrap.style.display = "none"; dsWrap.setAttribute("aria-hidden", "true"); }
+  var dsHint = document.createElement("p"); dsHint.setAttribute("data-gj", "ds-hinweis");
+  dsHint.innerHTML = "Informationen zur Verarbeitung deiner Daten findest du in den " +
+    (safeUrl(C.ds) ? '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>' : "Datenschutzhinweisen") + ".";
+  var legalEl = q('[data-gj="legal"]'), footEl = q('[data-gj="foot"]');
+  if (legalEl) legalEl.parentNode.insertBefore(dsHint, legalEl);
+  else if (footEl) footEl.insertBefore(dsHint, footEl.firstChild);
+  else if (dsWrap) dsWrap.parentNode.insertBefore(dsHint, dsWrap);
+  /* 16: Freiwilliger Talentpool-Haken direkt unter dem Feld E-Mail, auf jeder Stelle. Nie vorab gesetzt, nie Pflicht. Das Kaestchen heisst
      talentpool_haken (Webflow schickt Kaestchen nur als true/false); die Antwort fuer das Partnerportal steht in den versteckten Feldern
      talentpool ("ja"/"nein") und talentpool_text (Kennung der Textfassung). Neue Textfassung = neue Kennung. */
   var TP_TEXT = "v1-2026-11", TP_URL = "https://bewerber-werk.de/datenschutz-talentpool";
-  if (dsWrap) {
+  var tpAfter = q('[data-gj="f-email-wrap"]') || dsWrap, tpBefore = !tpAfter && q('[data-gj="contact2"] [data-form="submit-btn"]');
+  if (tpAfter || tpBefore) {
     var tpWrap = document.createElement("label"); tpWrap.setAttribute("data-gj", "f-talentpool"); tpWrap.className = "w-checkbox fn-check";
     tpWrap.innerHTML = '<input type="checkbox" id="f-talentpool" name="talentpool_haken" data-name="talentpool_haken" class="w-checkbox-input">' +
       '<span class="w-form-label">Ich willige ein, dass meine Bewerbungsdaten für maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden dürfen. ' +
       '<a href="' + TP_URL + '" target="_blank" rel="noopener">Details</a></span>';
-    dsWrap.parentNode.insertBefore(tpWrap, dsWrap.nextSibling);
+    if (tpAfter) tpAfter.parentNode.insertBefore(tpWrap, tpAfter.nextSibling); else tpBefore.parentNode.insertBefore(tpWrap, tpBefore);
   }
   function talentpoolFields() {
     var b = document.getElementById("f-talentpool"); if (!b) return;
