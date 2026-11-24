@@ -1,6 +1,9 @@
 /* GlanzJobs Bewerbungsfunnel: Laufzeit-Logik der Webflow-Vorlage "Stellen Template".
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
+   Version 16.1 (2026-11-24): "Details" am Talentpool-Haken oeffnet zuerst ein Fenster [data-gj=tp-modal] mit dem Abschnitt "Worum es geht"
+   der Details-Seite; erst "Weitere Informationen" darin fuehrt auf bewerber-werk.de/datenschutz-talentpool (nur dieser Link schaltet die
+   Verlassen-Warnung ab). Sonst alles wie Version 16.
    Version 16 (2026-11-23): Talentpool. Der Pflicht-Haken "Datenschutzbestimmungen gelesen und akzeptiert" entfaellt: Kaestchen
    f-datenschutz bleibt verborgen im Formular (nicht Pflicht, nie angehakt); die Hinweiszeile [data-gj=ds-hinweis] mit Link auf die
    Datenschutzerklaerung der Stelle steht in der Fusszeile ueber dem Copyright. Direkt unter dem Feld E-Mail der freiwillige Talentpool-Haken
@@ -158,9 +161,52 @@
     var tpWrap = document.createElement("label"); tpWrap.setAttribute("data-gj", "f-talentpool"); tpWrap.className = "w-checkbox fn-check";
     tpWrap.innerHTML = '<input type="checkbox" id="f-talentpool" name="talentpool_haken" data-name="talentpool_haken" class="w-checkbox-input">' +
       '<span class="w-form-label">Ich willige ein, dass meine Bewerbungsdaten für maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden dürfen. ' +
-      '<a href="' + TP_URL + '" target="_blank" rel="noopener">Details</a></span>';
+      '<a href="' + TP_URL + '" target="_blank" rel="noopener" data-gj="tp-details" role="button" aria-haspopup="dialog">Details</a></span>';
     if (tpAfter) tpAfter.parentNode.insertBefore(tpWrap, tpAfter.nextSibling); else tpBefore.parentNode.insertBefore(tpWrap, tpBefore);
   }
+  /* 16.1: "Details" oeffnet zuerst ein Fenster (Pop-up) mit dem Abschnitt "Worum es geht" der Details-Seite, Wortlaut 1:1 (Wunsch Timur
+     24.11.). Erst der Link "Weitere Informationen" darin fuehrt auf die Details-Seite. Schliessen: Kreuz, Klick daneben, Esc. Der Link
+     "Details" behaelt seine Adresse nur als Rueckfall, falls dieses Skript nicht laeuft. */
+  var tpModal = null, tpLast = null;
+  function tpClose() {
+    if (!tpModal || tpModal.hidden) return;
+    tpModal.hidden = true; document.documentElement.style.overflow = "";
+    if (tpLast && tpLast.focus) tpLast.focus();
+  }
+  function tpOpen(src) {
+    if (!tpModal) {
+      tpModal = document.createElement("div"); tpModal.setAttribute("data-gj", "tp-modal"); tpModal.hidden = true;
+      tpModal.innerHTML = '<div data-gj="tp-box" role="dialog" aria-modal="true" aria-labelledby="gj-tp-titel">' +
+        '<button type="button" data-gj="tp-zu" aria-label="Schließen">×</button>' +
+        '<h3 id="gj-tp-titel">Worum es geht</h3>' +
+        '<p>Am Ende des Bewerbungsformulars können Sie freiwillig ein zusätzliches Häkchen setzen. Es lautet:</p>' +
+        '<p>„Ich willige ein, dass meine Bewerbungsdaten für maximal 24 Monate im Talentpool gespeichert und an geeignete Betriebe weitergegeben werden dürfen.“</p>' +
+        '<p>Setzen Sie das Häkchen, nehmen wir Ihre Bewerbung zusätzlich in unseren Talentpool auf. Der Zweck: Hat ein anderer Betrieb, mit dem wir zusammenarbeiten, eine vergleichbare Stelle frei, schlagen wir Sie dort vor und geben Ihre Angaben an diesen Betrieb weiter. Vergleichbar heißt: Die Stelle passt zu dem, was Sie in Ihrer Bewerbung angegeben haben. Der Betrieb darf Sie dann anrufen oder anschreiben, um mit Ihnen über die Stelle zu sprechen.</p>' +
+        '<a data-gj="tp-mehr" href="' + TP_URL + '" target="_blank" rel="noopener">Weitere Informationen</a></div>';
+      document.body.appendChild(tpModal);
+      tpModal.addEventListener("click", function (e) {
+        if (e.target === tpModal || (e.target && e.target.closest && e.target.closest('[data-gj="tp-zu"]'))) tpClose();
+      });
+      /* Solange das Fenster offen ist, bekommt das Formular (Formly) keine Tasten: Esc schliesst, Eingabetaste wirkt nur im Fenster */
+      function tpKeys(e) {
+        if (!tpModal || tpModal.hidden) return;
+        if (e.type === "keydown" && (e.key === "Escape" || e.key === "Esc")) { e.preventDefault(); e.stopPropagation(); tpClose(); return; }
+        if (e.key === "Enter") e.stopPropagation();
+      }
+      ["keydown", "keypress", "keyup"].forEach(function (ev) { document.addEventListener(ev, tpKeys, true); });
+    }
+    tpLast = src || null; tpModal.hidden = false; document.documentElement.style.overflow = "hidden";
+    var zu = tpModal.querySelector('[data-gj="tp-zu"]'); if (zu) zu.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest('[data-gj="tp-details"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation(); tpOpen(a);
+  }, true);
+  /* Eingabetaste auf "Details" darf das Formular nicht weiterschalten oder absenden, sondern oeffnet nur das Fenster */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !(e.target && e.target.closest && e.target.closest('[data-gj="tp-details"]'))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); tpOpen(e.target.closest('[data-gj="tp-details"]')); /* auch nicht contactGuard */
+  }, true);
   function talentpoolFields() {
     var b = document.getElementById("f-talentpool"); if (!b) return;
     setField("talentpool", b.checked ? "ja" : "nein"); setField("talentpool_text", TP_TEXT);
@@ -625,7 +671,7 @@
   /* ---------- Verlassen-Warnung ---------- */
   var dirty = false, safe = false;
   ["pointerdown", "keydown", "input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { dirty = true; }, { capture: true, passive: true }); });
-  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="f-talentpool"] a')) safe = true; }, true);
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="tp-mehr"]')) safe = true; }, true);
   document.addEventListener("submit", function () { safe = true; }, true);
   window.addEventListener("beforeunload", function (e) { if (!dirty || safe) return; e.preventDefault(); e.returnValue = ""; });
 })();
