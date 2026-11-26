@@ -1,6 +1,8 @@
 /* GlanzJobs Bewerbungsfunnel: Laufzeit-Logik der Webflow-Vorlage "Stellen Template".
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
+   Version 16.2 (2026-11-26): Traegt die Adresse gj_test=1, bleibt die Pixel-Nummer leer: Meta bekommt von diesem Besuch nichts (kein
+   Browser-Pixel, kein Stape/CAPI, kein Formularfeld pixel_id). Sonst alles wie Version 16.1. (Hub PROJ-4 AC-106)
    Version 16.1 (2026-11-24): "Details" am Talentpool-Haken oeffnet zuerst ein Fenster [data-gj=tp-modal] mit dem Abschnitt "Worum es geht"
    der Details-Seite; erst "Weitere Informationen" darin fuehrt auf bewerber-werk.de/datenschutz-talentpool (nur dieser Link schaltet die
    Verlassen-Warnung ab). Sonst alles wie Version 16.
@@ -53,8 +55,12 @@
   var cfgEl = document.getElementById("gj-config");
   function k(name) { var e = cfgEl && cfgEl.querySelector('[data-k="' + name + '"]'); return e ? (e.textContent || "").trim() : ""; }
   function img(name) { var i = cfgEl && cfgEl.querySelector('[data-ff="' + name + '"]'); var s = i && i.getAttribute("src"); return s && !/placeholder/i.test(s) ? s : ""; }
+  /* 16.2: Test-Kennzeichen gj_test=1 in der Adresse (Knopf "Funnel" im Partnerportal, Tests von Hand, e2e_funnel.sh) =
+     keine Pixel-Nummer. Ohne gueltige pixel_id feuert im Tag Manager kein Trigger (weder Meta-Pixel noch Stape/CAPI), und
+     setField legt kein Formularfeld pixel_id an (keine Status-Rueckmeldung an Meta aus dem Partnerportal). */
+  var TEST = (function () { try { return new URLSearchParams(location.search).get("gj_test") === "1"; } catch (e) { return false; } })();
   var C = { firma: k("firma"), slug: k("slug") || location.pathname.split("/").pop(), stelle: k("stelle"), ort: k("ort"),
-            farbe: k("farbe"), ap: k("ap"), ziel: k("webhook"), pixel: k("pixel").replace(/\D/g, ""), ds: k("ds"), imp: k("imp"),
+            farbe: k("farbe"), ap: k("ap"), ziel: k("webhook"), pixel: TEST ? "" : k("pixel").replace(/\D/g, ""), ds: k("ds"), imp: k("imp"),
             benefits: k("benefits"), zeitmodell: k("zeitmodell"), start: k("start"), logo: img("logo"), hero: img("hero"), apbild: img("apbild") };
   /* 15.1: KA-Nummer wie erfassung.js (Konfiguration, sonst Feld-Bindung #gj-ka im Footer der Vorlage), hoechstens 20 Zeichen. */
   C.ka = (k("ka") || ((document.getElementById("gj-ka") || {}).textContent || "").trim()).slice(0, 20);
