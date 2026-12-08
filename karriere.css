@@ -1,0 +1,166 @@
+/* GlanzJobs Karriereseite, Version 1.0 (2026-12-08). Aufbau und Formensprachen fuer karriere.js.
+   Farben, Ecken und Schrift kommen je Eintrag als Variablen aus karriere.js, hier stehen keine Kundenwerte. */
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff}
+#ks-daten{display:none}
+.ks{--g:clamp(16px,3vw,40px);--ink:#33363a;--mut:#5a5e64;--linie:#e3e5e7;color:var(--ink);font:400 17px/1.6 var(--f,"Inter"),system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.ks *,.ks *::before,.ks *::after{box-sizing:border-box;min-width:0}
+.ks h1,.ks h2,.ks h3,.ks p,.ks ul{margin:0;padding:0}
+.ks ul{list-style:none}
+.ks h1,.ks h2,.ks h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;color:inherit;overflow-wrap:break-word}
+.ks h1{font-size:clamp(34px,4.6vw,58px);font-weight:800}
+.ks h2{font-size:clamp(28px,3.4vw,42px);font-weight:800}
+.ks h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ks p,.ks li{text-wrap:pretty}
+.ks img{display:block;max-width:100%}
+.ks a{color:inherit}
+.ks-wrap{width:100%;max-width:calc(1320px + 2*var(--g));margin:0 auto;padding:0 var(--g)}
+.ks-i{flex:none;width:28px;height:28px;color:var(--k)}
+.ks-klein{font-weight:700;font-size:16px;color:var(--k);margin-bottom:12px!important}
+.ks-text{font-size:clamp(17px,1.5vw,20px);color:var(--mut);max-width:64ch;margin-top:18px!important}
+
+.ks-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:14px 28px;border:0;border-radius:var(--kr);background:var(--h);color:var(--auf)!important;font-family:inherit;font-weight:700;font-size:17px;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:filter .2s}
+.ks-btn:hover{filter:brightness(.93)}
+.ks-btn:focus-visible,.ks-zurueck:focus-visible,.ks summary:focus-visible,.ks-fuss a:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.ks-hero .ks-btn:focus-visible,.ks-ende .ks-btn:focus-visible{outline-color:#fff}
+.ks-hero .ks-btn,.ks-ende .ks-btn{background:var(--bh);color:var(--ba)!important}
+.ks-hero .ks-btn.ks-geist{background:transparent;color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.ks-hero .ks-btn.ks-geist:hover{filter:none;background:rgba(255,255,255,.14)}
+.ks-btn.ks-btn-s{min-height:44px;padding:10px 20px;font-size:16px;white-space:nowrap}
+
+.ks-top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--linie)}
+.ks-top .ks-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;height:66px}
+.ks img.ks-logo{height:auto;width:auto;max-height:36px;max-width:min(170px,38vw);object-fit:contain}
+b.ks-logo{font-size:17px;line-height:1.2}
+.ks-zurueck{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-8px;padding:0 8px 0 2px;border:0;background:none;color:var(--ink);font-family:inherit;font-weight:600;font-size:16px;line-height:1;cursor:pointer}
+.ks-zurueck .ks-i{width:24px;height:24px;color:inherit}
+
+/* Titel. Der Text liegt nie auf dem Foto, damit kein Gesicht verdeckt wird. */
+.ks-hero{position:relative;background:var(--d);color:#fff;overflow:hidden}
+.ks-foto{position:absolute;inset:0 0 0 44%}
+.ks-foto img{width:100%;height:100%;object-fit:cover}
+.ks-kante{position:absolute;inset:0;width:100%;height:100%}
+.ks-kante-h{display:none}
+.ks-panel{position:relative}
+.ks-panel>.ks-wrap{display:flex;align-items:center;min-height:min(76svh,680px);padding-block:56px}
+.ks-inhalt{width:min(500px,39vw)}
+.ks-f-keil .ks-inhalt{width:min(480px,36vw)}
+.ks-ort{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--z);margin-bottom:16px!important}
+.ks-ort .ks-i{width:20px;height:20px;color:inherit}
+.ks h1 small{display:block;margin-top:12px;font-size:clamp(16px,.42em,24px);line-height:1.35;font-weight:600;letter-spacing:0;color:var(--z)}
+.ks-lead{margin-top:20px!important;font-size:clamp(17px,1.5vw,20px)}
+.ks-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+.ks-eck{padding-block:34px;scroll-margin-top:66px}
+.ks-eckdaten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
+.ks-eckdaten li{display:flex;gap:12px}
+.ks-eckdaten b{display:block;font-size:17px;line-height:1.35}
+.ks-eckdaten p{font-size:15px;line-height:1.45;color:var(--mut)}
+
+.ks-band{position:relative;padding-block:clamp(48px,6.5vw,92px);scroll-margin-top:66px}
+.ks-soft{background:var(--s)}
+.ks-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:36px!important}
+.ks-zahlen b{display:block;font-size:clamp(30px,3.4vw,44px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--d);white-space:nowrap}
+.ks-zahlen p,.ks-profil p,.ks-karten p,.ks-schritte p{font-size:16px;line-height:1.5;color:var(--mut)}
+.ks-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.ks-split.ks-umg{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.ks-split>:only-child{grid-column:1/-1}
+.ks-bild{position:relative;isolation:isolate}
+.ks-bild img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+.ks-bild::before{content:"";position:absolute;z-index:-1;display:none;background:var(--h)}
+.ks-r::before{top:-14px;right:-14px}
+.ks-l::before{bottom:-14px;left:-14px}
+.ks-punkte{display:grid;gap:12px;margin-top:24px!important}
+.ks-punkte li{display:flex;gap:12px}
+.ks-punkte li::before{content:"";flex:none;width:10px;height:10px;margin-top:9px;background:var(--h);border-radius:50%}
+.ks-punkte.ks-zwei{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:36px!important}
+.ks-zwei li{padding:13px 0;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.ks-top3{display:grid;gap:12px;margin-top:26px!important}
+.ks-top3 li{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:var(--r);background:var(--s)}
+.ks-soft .ks-top3 li{background:#fff}
+.ks-top3 b{font-size:17px;line-height:1.3}
+.ks-haken{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin-top:22px!important}
+.ks-haken li{display:flex;gap:8px;font-size:16px;line-height:1.45}
+.ks-haken .ks-i{width:20px;height:20px;margin-top:2px;stroke-width:3}
+.ks-profil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px;margin-top:36px!important}
+.ks-profil li{border-top:4px solid var(--h);padding-top:16px}
+.ks-profil p,.ks-karten p,.ks-schritte p{margin-top:8px!important}
+.ks-worte{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px!important}
+.ks-worte li{padding:8px 14px;border-radius:min(var(--r),12px);background:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 20%,transparent);font-weight:600;font-size:15px;line-height:1.4}
+.ks-karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px!important}
+.ks-karten li{overflow:hidden;border-radius:var(--r);background:#fff}
+.ks-band:not(.ks-soft) .ks-karten li{background:var(--s)}
+.ks-karten img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.ks-karten div{padding:22px 22px 26px}
+.ks-schritte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px!important}
+.ks-schritte li{padding:24px;border-radius:var(--r);background:#fff}
+.ks-band:not(.ks-soft) .ks-schritte li{background:var(--s)}
+.ks-schritte i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:14px;border-radius:var(--kr);background:var(--h);color:var(--auf);font-style:normal;font-weight:800}
+.ks-faq{max-width:860px;margin-top:20px}
+.ks-faq details{border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.ks-faq summary{position:relative;padding:20px 44px 20px 0;list-style:none;cursor:pointer;font-weight:700;font-size:18px;line-height:1.4}
+.ks-faq summary::-webkit-details-marker{display:none}
+.ks-faq summary::before,.ks-faq summary::after{content:"";position:absolute;right:8px;top:50%;width:16px;height:2px;background:var(--k);transition:transform .2s}
+.ks-faq summary::after{transform:rotate(90deg)}
+.ks-faq details[open] summary::after{transform:none}
+.ks-faq details p{padding:0 44px 20px 0;color:var(--mut)}
+.ks-ende{position:relative;padding-block:clamp(48px,6vw,84px);background:linear-gradient(120deg,var(--d),var(--v));color:#fff;overflow:hidden}
+.ks-ende .ks-wrap{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+.ks-ende .ks-text{margin-top:12px!important;color:#fff;max-width:54ch}
+.ks-fuss{padding:26px 0;font-size:14px;color:var(--mut)}
+.ks-fuss .ks-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.ks-fuss nav{display:flex;gap:20px}
+.ks-fuss a{padding:6px 0}
+
+/* Formensprachen */
+.ks-f-keil .ks-bild::before{display:block;width:38%;aspect-ratio:1;clip-path:polygon(0 0,100% 0,100% 100%)}
+.ks-f-keil .ks-l::before{clip-path:polygon(0 0,100% 100%,0 100%)}
+.ks-f-keil .ks-punkte li::before{width:12px;height:12px;margin-top:8px;border-radius:0;clip-path:polygon(0 0,100% 0,0 100%)}
+.ks-f-keil .ks-schritte i{border-radius:0;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+.ks-f-keil .ks-ende{background:var(--d)}
+.ks-f-keil .ks-ende::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,var(--d),var(--v));clip-path:polygon(0 0,70% 0,58% 100%,0 100%)}
+.ks-f-welle .ks-bild::before,.ks-f-bogen .ks-bild::before{display:block;width:44%;aspect-ratio:1;border-radius:50%;opacity:.9}
+.ks-f-welle .ks-bild::before{border-radius:58% 42% 55% 45%/50% 58% 42% 50%}
+.ks-wo{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(24px,4vw,56px);fill:var(--s);pointer-events:none}
+.ks-f-bogen .ks-soft{border-radius:50%/clamp(20px,3.4vw,48px)}
+.ks-f-karte .ks-bild::before{display:block;width:62%;height:62%;border-radius:var(--r)}
+.ks-f-karte .ks-karten li,.ks-f-karte .ks-schritte li,.ks-f-karte .ks-top3 li{box-shadow:0 10px 30px rgba(20,25,35,.08);background:#fff!important}
+.ks-f-karte .ks-hero{background:var(--s);color:var(--ink)}
+.ks-f-karte .ks-inhalt{width:min(540px,46vw);padding:clamp(26px,3vw,44px);border-radius:var(--r);background:linear-gradient(140deg,var(--d),var(--v));color:#fff;box-shadow:0 18px 50px rgba(20,25,35,.22)}
+.ks-f-karte .ks-foto{inset:0 0 0 42%}
+.ks-mit-motiv .ks-ende::after,.ks-mit-motiv .ks-panel::before{content:"";position:absolute;inset:0;background:var(--motiv) left bottom/min(420px,60%) auto no-repeat;opacity:.16;pointer-events:none}
+.ks-mit-motiv .ks-ende::after{background-position:right center}
+.ks-mit-motiv .ks-panel>.ks-wrap{position:relative}
+
+@media(max-width:1100px){
+.ks-eckdaten{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+.ks-foto,.ks-f-karte .ks-foto{position:relative;inset:auto;height:60vw;max-height:460px}
+.ks-kante{display:none}
+.ks-panel{background:linear-gradient(180deg,var(--d) 10%,var(--v))}
+.ks-kante-h{display:block;position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(28px,9vw,64px)}
+.ks-panel>.ks-wrap{min-height:0;padding-block:26px 40px}
+.ks-inhalt,.ks-f-keil .ks-inhalt{width:100%}
+.ks-f-karte .ks-panel{background:var(--s)}
+.ks-f-karte .ks-panel>.ks-wrap{padding-block:16px 24px}
+.ks-f-karte .ks-inhalt{width:100%}
+.ks-split,.ks-split.ks-umg{grid-template-columns:minmax(0,1fr)}
+.ks-split .ks-bild{order:-1}
+.ks-zahlen,.ks-profil{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ks-karten,.ks-schritte,.ks-punkte.ks-zwei{grid-template-columns:minmax(0,1fr)}
+.ks-karten li{display:grid;grid-template-columns:42% 1fr}
+.ks-karten img{height:100%;aspect-ratio:auto}
+.ks-f-keil .ks-ende::before{clip-path:none}
+}
+@media(max-width:560px){
+.ks{font-size:16px}
+.ks-eckdaten,.ks-haken{grid-template-columns:minmax(0,1fr)}
+.ks-karten li{display:block}
+.ks-karten img{height:auto;aspect-ratio:4/3}
+.ks-hero .ks-btn,.ks-ende .ks-btn{width:100%}
+.ks-bild::before{transform:scale(.8);transform-origin:top right}
+.ks-l::before{transform-origin:bottom left}
+}
+@media(max-width:350px){.ks-im-funnel .ks-top .ks-logo{display:none!important}}
+@media(prefers-reduced-motion:reduce){.ks *{transition:none!important}}

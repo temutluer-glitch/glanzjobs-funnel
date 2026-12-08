@@ -14,6 +14,9 @@ fuer den Google Tag Manager, Verlassen-Warnung. Enthaelt keine Geheimnisse. Doku
 
 - `erfassung.js` (seit 2026-10-23, Funnel-Erfassung PROJ-30): meldet Besuch, Fragen-Definition, Schritte, Antworten, Herkunft, Absage, Bewerbung und Zeit je Schritt sofort an die eigene Annahmestelle `https://erfassung.glanzjobs.de` (von dort an Tinybird, Frankfurt). Liest nur, was funnel.js vorbereitet hat; schreibt keine Cookies, keinen Speicher, nichts in den dataLayer, keine Formularfelder; sendet keine Namen, Kontaktdaten, Freitexte oder Browserkennung. Laedt im Seitenfuss NACH funnel.js und Formly, mit `defer`. Aktiv nur auf bewerbung.glanzjobs.de und der Webflow-Testadresse. Test-Kennzeichen: `?gj_test=1`. Annahmestelle und Probe liegen im privaten Repo temutluer-glitch/funnel-erfassung.
 
+- `karriere.css` und `karriere.js` (seit 2026-12-08): Karriereseite `/karriere/<slug>` aus der Webflow-Sammlung "Karriereseiten". Aufbau fuer alle gleich, Optik je Eintrag (Farben, Formensprache keil/welle/bogen/karte/schlicht, Ecken, Schrift, Hintergrundmotiv, Bilder, eigenes CSS). Laden nur in der Vorlage "Karriereseiten Template".
+- `karriere-ebene.js` (seit 2026-12-08): oeffnet die Karriereseite als Ebene ueber dem Funnel. Laeuft in der Stellen-Vorlage, greift nur bei Stellen mit der Frage-ID `weitermachen`. Slug der Karriereseite = Slug der Stelle ohne `-test`, oder `karriereseite` im JSON des Felds Grosser Funnel. Fehlt die Karriereseite, laeuft der Funnel normal weiter.
+
 Alle Dateien werden per jsDelivr auf einen Commit gepinnt (`@<commit-hash>`). Neue Version = committen, pushen, Hash im Webflow-Custom-Code eintragen, Seite veroeffentlichen.
 
 ## Paket an LeadTable (lead_json, seit Version 10, erweitert in Version 11)
