@@ -1,10 +1,12 @@
-/* GlanzJobs Karriereseite, Version 1.0 (2026-12-08). Aufbau und Formensprachen fuer karriere.js.
+/* GlanzJobs Karriereseite, Version 1.0.2 (2026-12-08). Aufbau und Formensprachen fuer karriere.js.
    Farben, Ecken und Schrift kommen je Eintrag als Variablen aus karriere.js, hier stehen keine Kundenwerte. */
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff}
 #ks-daten{display:none}
 .ks{--g:clamp(16px,3vw,40px);--ink:#33363a;--mut:#5a5e64;--linie:#e3e5e7;color:var(--ink);font:400 17px/1.6 var(--f,"Inter"),system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .ks *,.ks *::before,.ks *::after{box-sizing:border-box;min-width:0}
+/* Grundstile der Webflow-Seite (p, li, h1 bis h3, a) neutralisieren. :where haelt das Gewicht niedrig, die Klassen unten gewinnen. */
+:where(.ks) p,:where(.ks) li,:where(.ks) ul,:where(.ks) h1,:where(.ks) h2,:where(.ks) h3,:where(.ks) a,:where(.ks) summary{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit}
 .ks h1,.ks h2,.ks h3,.ks p,.ks ul{margin:0;padding:0}
 .ks ul{list-style:none}
 .ks h1,.ks h2,.ks h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;color:inherit;overflow-wrap:break-word}
