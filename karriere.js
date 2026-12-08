@@ -1,6 +1,7 @@
-/* GlanzJobs Karriereseite, Version 1.0 (2026-12-08)
+/* GlanzJobs Karriereseite, Version 1.0.1 (2026-12-08)
    Baut die Seite /karriere/<slug> aus den Feldern der Webflow-Sammlung "Karriereseiten".
-   Die Vorlage liefert die Felder als verstecktes #ks-daten mit [data-f=<feld>], dieses Skript laeuft direkt dahinter.
+   Die Vorlage liefert die Felder als verstecktes #ks-daten mit [data-f=<feld>], formatierte Texte als versteckte
+   Rich-Text-Elemente mit demselben Attribut im Seiteninhalt (Webflow gibt Rich Text im Custom Code leer aus). Dieses Skript laeuft direkt dahinter.
    Aufbau fuer alle gleich, Optik je Eintrag: Farben, Formensprache, Ecken, Schrift, Hintergrundmotiv, Bilder, eigenes CSS.
    Im Funnel (iframe, siehe karriere-ebene.js) heissen die Knoepfe "fortsetzen" und geben an den Funnel zurueck;
    direkt geoeffnet fuehren sie zur Stelle und nehmen Werbeparameter aus der Adresse mit. Keine Kundendaten in dieser Datei. */
@@ -10,7 +11,7 @@
   if (!box) return;
 
   /* ---------- Felder lesen ---------- */
-  function el(f) { return box.querySelector('[data-f="' + f + '"]'); }
+  function el(f) { var s = '[data-f="' + f + '"]'; return box.querySelector(s) || document.querySelector(s); }
   function t(f) { var e = el(f); return e ? (e.textContent || "").trim() : ""; }
   function bild(f) { var u = t(f); return /^https:\/\//i.test(u) ? u : ""; }
   function link(f) { var u = t(f); return /^https?:\/\//i.test(u) ? u : ""; }
