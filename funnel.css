@@ -104,7 +104,7 @@ section[data-gj=page]{display:block;min-height:100vh;padding:0 0 44px}
 [data-gj=page] .fn-check .w-form-label{margin:0;font-weight:500;cursor:pointer}
 [data-gj=page] .fn-check a{color:var(--gj-fg)}
 /* 16: Hinweiszeile statt Pflicht-Haken, in der Fusszeile ueber dem Copyright, Schrift wie die Fusszeile */
-[data-gj=page] [data-gj=ds-hinweis]{margin:0 0 6px;color:var(--gj-muted);font-size:13px;line-height:1.6;font-weight:400}
+[data-gj=page] [data-gj=ds-hinweis]{margin:0 0 6px;color:var(--gj-muted);font-size:13px;line-height:1.6;font-weight:400;text-wrap:balance}
 [data-gj=page] [data-gj=ds-hinweis] a{color:var(--gj-fg);font-weight:600;text-decoration:none}
 /* 16.1 Talentpool-Fenster (Details): liegt direkt im body, deshalb ohne [data-gj=page] davor */
 [data-gj=tp-modal]{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,24,39,.55);font-family:var(--gj-font);-webkit-font-smoothing:antialiased}
@@ -134,7 +134,7 @@ section[data-gj=page]{display:block;min-height:100vh;padding:0 0 44px}
 /* Fusszeile */
 [data-gj=page] [data-gj=foot]{width:min(650px,calc(100% - 32px));margin:34px auto 0;text-align:center;color:var(--gj-muted);font-size:13px;line-height:1.8}
 [data-gj=page] [data-gj=legal] a{margin:0 8px;color:var(--gj-fg);text-decoration:none;font-weight:600}
-[data-gj=page] [data-gj=inno]{display:inline-block;margin:26px 0 0;line-height:1.6;color:var(--gj-fg);font-size:15px;font-weight:500;text-decoration:underline}
+[data-gj=page] [data-gj=inno]{display:inline-block;margin:56px 0 0;line-height:1.6;color:var(--gj-fg);font-size:15px;font-weight:500;text-decoration:underline}
 [data-gj=page] [data-gj=fb]{margin:26px 0 0;line-height:1.7;color:var(--gj-faint);font-size:13px}
 
 /* Absage-Seite */

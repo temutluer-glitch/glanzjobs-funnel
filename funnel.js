@@ -3,10 +3,12 @@
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
    Version 17 (2026-12-10): Datenschutz-Links zeigen fest auf die Datenschutzhinweise fuer Bewerber der InnoSolv GmbH (Konstante DS_URL,
    https://bewerber-werk.de/datenschutz-bewerbung): der Link "Datenschutz" in der Fusszeile und der Link in der Hinweiszeile
-   [data-gj=ds-hinweis]. Das CMS-Feld datenschutz-link (data-k="ds") wird dafuer nicht mehr verwendet. Wortlaut der Hinweiszeile,
-   Impressum (weiter aus dem CMS-Feld der Stelle), Copyright, Talentpool, Formularfelder und lead_json unveraendert.
-   Dazu im letzten Schritt direkt unter der SSL-Zeile der Hinweis [data-gj=gj-hinweis] "Die Verarbeitung deiner Bewerbung erfolgt
-   ueber GlanzJobs.de" in derselben Optik (.fn-note), "GlanzJobs.de" verlinkt auf https://www.glanzjobs.de/ (Konstante GJ_URL).
+   [data-gj=ds-hinweis]. Das CMS-Feld datenschutz-link (data-k="ds") wird dafuer nicht mehr verwendet. Impressum (weiter aus dem
+   CMS-Feld der Stelle), Copyright, Talentpool, Formularfelder und lead_json unveraendert.
+   Neuer Wortlaut der Hinweiszeile (weiter in der Fusszeile ueber dem Copyright, auf jedem Schritt): "Deine Bewerbung laeuft ueber
+   GlanzJobs.de. Mehr dazu in den Datenschutzhinweisen." "GlanzJobs.de" verlinkt auf https://www.glanzjobs.de/ (Konstante GJ_URL),
+   "Datenschutzhinweisen" auf DS_URL. Im Formular-Kasten steht dazu nichts (nur die SSL-Zeile wie bisher).
+   Dazu funnel.css: Hinweiszeile bricht ausgewogen um, mehr Abstand ueber der Zeile "Recruiting Umsetzung durch BewerberWerk".
    Version 16.2 (2026-11-26): Traegt die Adresse gj_test=1, bleibt die Pixel-Nummer leer: Meta bekommt von diesem Besuch nichts (kein
    Browser-Pixel, kein Stape/CAPI, kein Formularfeld pixel_id). Sonst alles wie Version 16.1. (Hub PROJ-4 AC-106)
    Version 16.1 (2026-11-24): "Details" am Talentpool-Haken oeffnet zuerst ein Fenster [data-gj=tp-modal] mit dem Abschnitt "Worum es geht"
@@ -161,24 +163,17 @@
   var dsWrap = q('[data-gj="f-datenschutz"]'), dsBox = document.getElementById("f-datenschutz");
   if (dsBox) { dsBox.removeAttribute("required"); dsBox.required = false; dsBox.checked = false; dsBox.setAttribute("tabindex", "-1"); }
   if (dsWrap) { dsWrap.style.display = "none"; dsWrap.setAttribute("aria-hidden", "true"); }
+  /* 17: Die Hinweiszeile sagt jetzt auch, dass die Bewerbung ueber GlanzJobs laeuft (ein Satz statt zwei Zeilen, Wunsch Timur
+     10.12.2026: raus aus dem Formular-Kasten, mit dem Datenschutz-Satz zusammengelegt, kuerzer). "GlanzJobs.de" fuehrt auf die
+     Webseite von GlanzJobs, "Datenschutzhinweisen" auf DS_URL (beide neuer Tab, ohne Verlassen-Warnung). */
+  var GJ_URL = "https://www.glanzjobs.de/";
   var dsHint = document.createElement("p"); dsHint.setAttribute("data-gj", "ds-hinweis");
-  dsHint.innerHTML = "Informationen zur Verarbeitung deiner Daten findest du in den " +
+  dsHint.innerHTML = 'Deine Bewerbung läuft über <a href="' + GJ_URL + '" target="_blank" rel="noopener">GlanzJobs.de</a>. Mehr dazu in den ' +
     '<a href="' + DS_URL + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>.';
   var legalEl = q('[data-gj="legal"]'), footEl = q('[data-gj="foot"]');
   if (legalEl) legalEl.parentNode.insertBefore(dsHint, legalEl);
   else if (footEl) footEl.insertBefore(dsHint, footEl.firstChild);
   else if (dsWrap) dsWrap.parentNode.insertBefore(dsHint, dsWrap);
-  /* 17: Hinweis im letzten Schritt direkt unter der SSL-Zeile [data-gj=contact2-note], gleiche Optik (Klasse fn-note), Wortlaut von
-     Timur (10.12.2026). "GlanzJobs.de" fuehrt auf die Webseite von GlanzJobs (neuer Tab, ohne Verlassen-Warnung). Fehlt die
-     SSL-Zeile, steht der Hinweis am Ende des letzten Schritts. */
-  var GJ_URL = "https://www.glanzjobs.de/";
-  var c2Note = q('[data-gj="contact2-note"]'), c2Step = q('[data-gj="contact2"]');
-  if (c2Note || c2Step) {
-    var gjHint = document.createElement("p"); gjHint.className = "fn-note"; gjHint.setAttribute("data-gj", "gj-hinweis");
-    gjHint.style.marginTop = "6px";
-    gjHint.innerHTML = 'Die Verarbeitung deiner Bewerbung erfolgt über <a href="' + GJ_URL + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">GlanzJobs.de</a>';
-    if (c2Note) c2Note.parentNode.insertBefore(gjHint, c2Note.nextSibling); else c2Step.appendChild(gjHint);
-  }
   /* 16: Freiwilliger Talentpool-Haken direkt unter dem Feld E-Mail, auf jeder Stelle. Nie vorab gesetzt, nie Pflicht. Das Kaestchen heisst
      talentpool_haken (Webflow schickt Kaestchen nur als true/false); die Antwort fuer das Partnerportal steht in den versteckten Feldern
      talentpool ("ja"/"nein") und talentpool_text (Kennung der Textfassung). Neue Textfassung = neue Kennung. */
@@ -698,7 +693,7 @@
   /* ---------- Verlassen-Warnung ---------- */
   var dirty = false, safe = false;
   ["pointerdown", "keydown", "input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { dirty = true; }, { capture: true, passive: true }); });
-  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="gj-hinweis"] a, [data-gj="tp-mehr"]')) safe = true; }, true);
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="tp-mehr"]')) safe = true; }, true);
   document.addEventListener("submit", function () { safe = true; }, true);
   window.addEventListener("beforeunload", function (e) { if (!dirty || safe) return; e.preventDefault(); e.returnValue = ""; });
 })();
