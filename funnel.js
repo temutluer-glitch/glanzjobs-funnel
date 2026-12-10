@@ -1,6 +1,10 @@
 /* GlanzJobs Bewerbungsfunnel: Laufzeit-Logik der Webflow-Vorlage "Stellen Template".
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
+   Version 17 (2026-12-10): Datenschutz-Links zeigen fest auf die Datenschutzhinweise fuer Bewerber der InnoSolv GmbH (Konstante DS_URL,
+   https://bewerber-werk.de/datenschutz-bewerbung): der Link "Datenschutz" in der Fusszeile und der Link in der Hinweiszeile
+   [data-gj=ds-hinweis]. Das CMS-Feld datenschutz-link (data-k="ds") wird dafuer nicht mehr verwendet. Wortlaut der Hinweiszeile,
+   Impressum (weiter aus dem CMS-Feld der Stelle), Copyright, Talentpool, Formularfelder und lead_json unveraendert.
    Version 16.2 (2026-11-26): Traegt die Adresse gj_test=1, bleibt die Pixel-Nummer leer: Meta bekommt von diesem Besuch nichts (kein
    Browser-Pixel, kein Stape/CAPI, kein Formularfeld pixel_id). Sonst alles wie Version 16.1. (Hub PROJ-4 AC-106)
    Version 16.1 (2026-11-24): "Details" am Talentpool-Haken oeffnet zuerst ein Fenster [data-gj=tp-modal] mit dem Abschnitt "Worum es geht"
@@ -137,23 +141,27 @@
   });
 
   /* ---------- Fusszeile: Copyright, Impressum, Datenschutz ---------- */
+  /* 17: Fuer die Bewerbung ist die InnoSolv GmbH (GlanzJobs) selbst verantwortlich. Beide Datenschutz-Links (Fusszeile und
+     Hinweiszeile) zeigen deshalb fest auf ihre Datenschutzhinweise fuer Bewerber, auf jeder Stelle gleich. Die Adresse steht nur
+     hier. Das Impressum bleibt das der Stelle (CMS-Feld impressum-link, Entscheidung Timur 10.12.2026). */
+  var DS_URL = "https://bewerber-werk.de/datenschutz-bewerbung";
   var legal = q('[data-gj="legal"]');
   if (legal) {
     var html = "© " + new Date().getFullYear() + " " + esc(C.firma || "GlanzJobs");
     var links = "";
     if (safeUrl(C.imp)) links += '<a href="' + esc(C.imp) + '" target="_blank" rel="noopener">Impressum</a>';
-    if (safeUrl(C.ds)) links += '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutz</a>';
-    legal.innerHTML = html + (links ? "<br>" + links : "");
+    links += '<a href="' + DS_URL + '" target="_blank" rel="noopener">Datenschutz</a>';
+    legal.innerHTML = html + "<br>" + links;
   }
   /* 16: Kein Pflicht-Haken mehr. Das Kaestchen f-datenschutz bleibt im Formular (aeltere Pruefskripte), ist aber verborgen, nicht
-     Pflicht und nie angehakt. Die Hinweiszeile mit Link auf die Datenschutzerklaerung der Stelle steht in der Fusszeile ueber dem
-     Copyright (Wunsch Timur 23.11.), also auf jedem Schritt. */
+     Pflicht und nie angehakt. Die Hinweiszeile mit Link auf die Datenschutzhinweise (seit 17: DS_URL) steht in der Fusszeile ueber
+     dem Copyright (Wunsch Timur 23.11.), also auf jedem Schritt. */
   var dsWrap = q('[data-gj="f-datenschutz"]'), dsBox = document.getElementById("f-datenschutz");
   if (dsBox) { dsBox.removeAttribute("required"); dsBox.required = false; dsBox.checked = false; dsBox.setAttribute("tabindex", "-1"); }
   if (dsWrap) { dsWrap.style.display = "none"; dsWrap.setAttribute("aria-hidden", "true"); }
   var dsHint = document.createElement("p"); dsHint.setAttribute("data-gj", "ds-hinweis");
   dsHint.innerHTML = "Informationen zur Verarbeitung deiner Daten findest du in den " +
-    (safeUrl(C.ds) ? '<a href="' + esc(C.ds) + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>' : "Datenschutzhinweisen") + ".";
+    '<a href="' + DS_URL + '" target="_blank" rel="noopener">Datenschutzhinweisen</a>.';
   var legalEl = q('[data-gj="legal"]'), footEl = q('[data-gj="foot"]');
   if (legalEl) legalEl.parentNode.insertBefore(dsHint, legalEl);
   else if (footEl) footEl.insertBefore(dsHint, footEl.firstChild);
