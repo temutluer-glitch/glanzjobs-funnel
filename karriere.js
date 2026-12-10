@@ -1,4 +1,8 @@
-/* GlanzJobs Karriereseite, Version 1.0.1 (2026-12-08)
+/* GlanzJobs Karriereseite, Version 1.1.0 (2026-12-10)
+   1.1.0: Messpunkte fuer die Funnel-Erfassung, nur im Funnel (iframe): Scrolltiefe 25/50/75/100, gesehene Abschnitte,
+          aufgeklappte haeufige Fragen, Klicks auf Knoepfe und Links, Ort des Knopfs "fortsetzen". Die Seite gibt sie per
+          postMessage an karriere-ebene.js (ab 1.1); gesendet wird von hier nichts. Gemeldet wird nur Inhalt der Seite
+          (Abschnittsname, Fragetext, Knopfname), nie eine Eingabe. Direkt geoeffnet misst die Seite nichts.
    Baut die Seite /karriere/<slug> aus den Feldern der Webflow-Sammlung "Karriereseiten".
    Die Vorlage liefert die Felder als verstecktes #ks-daten mit [data-f=<feld>], formatierte Texte als versteckte
    Rich-Text-Elemente mit demselben Attribut im Seiteninhalt (Webflow gibt Rich Text im Custom Code leer aus). Dieses Skript laeuft direkt dahinter.
@@ -111,9 +115,9 @@
   var firma = t("firma"), logoU = bild("logo");
   var logo = logoU ? '<img class="ks-logo" src="' + esc(logoU) + '" alt="' + esc(firma) + '">' : '<b class="ks-logo">' + esc(firma) + "</b>";
   var a, teile = [], band = 0;
-  function sektion(inhalt, id) {
+  function sektion(name, inhalt, id) {
     var soft = band++ % 2 === 1;
-    teile.push('<section class="ks-band' + (soft ? " ks-soft" : "") + '"' + (id ? ' id="' + id + '"' : "") + ">" +
+    teile.push('<section class="ks-band' + (soft ? " ks-soft" : "") + '" data-ks-a="' + name + '"' + (id ? ' id="' + id + '"' : "") + ">" +
       (soft && form === "welle" ? '<svg class="ks-wo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V60C25 0 45 10 60 50C75 85 90 60 100 30V100Z"/></svg>' : "") +
       '<div class="ks-wrap">' + inhalt + "</div></section>");
   }
@@ -122,7 +126,7 @@
     (imFunnel ? '<button type="button" class="ks-zurueck" data-ks="zurueck">' + icon("zurueck") + "Zurück</button>" : "") + logo +
     cta("Jetzt bewerben", "Weiter", "ks-btn-s") + "</div></header><main>";
 
-  html += '<section class="ks-hero"><div class="ks-foto">' + img("bild-titel", "titel", t("stelle") + " bei " + firma, true) + "</div>" + svg("ks-kante", K[0], K[1]) +
+  html += '<section class="ks-hero" data-ks-a="titel"><div class="ks-foto">' + img("bild-titel", "titel", t("stelle") + " bei " + firma, true) + "</div>" + svg("ks-kante", K[0], K[1]) +
     '<div class="ks-panel">' + svg("ks-kante-h", K[2]) + '<div class="ks-wrap"><div class="ks-inhalt">' +
     (t("eckzeile") ? '<p class="ks-ort">' + icon("ort") + "<span>" + esc(t("eckzeile")) + "</span></p>" : "") +
     "<h1>" + esc(t("stelle")) + (t("zusatzzeile") ? "<small>" + esc(t("zusatzzeile")) + "</small>" : "") + "</h1>" +
@@ -130,20 +134,20 @@
     '<div class="ks-cta">' + cta("In 60 Sekunden bewerben", "Bewerbung fortsetzen") + '<button type="button" class="ks-btn ks-geist" data-ks="mehr">Mehr zur Stelle</button></div>' +
     "</div></div></div></section>";
 
-  if ((a = abschnitt("eckdaten"))) html += '<section class="ks-eck" id="ks-mehr"><div class="ks-wrap">' + liste("ks-eckdaten", a.punkte, function (x) { return icon(x[0]) + "<div><b>" + esc(x[1] || x[0]) + "</b>" + (x[2] ? "<p>" + esc(x[2]) + "</p>" : "") + "</div>"; }) + "</div></section>";
-  if ((a = abschnitt("unternehmen"))) sektion(kopf(a) + absaetze(a) + liste("ks-zahlen", a.punkte, function (x) { return "<b>" + esc(x[0]) + "</b><p>" + esc(x[1] || "") + "</p>"; }));
-  if ((a = abschnitt("rolle"))) sektion('<div class="ks-split"><div>' + kopf(a) + absaetze(a) + liste("ks-punkte", a.punkte, function (x) { return "<span>" + esc(x.join(" | ")) + "</span>"; }) + "</div>" + (bild("bild-rolle") ? '<div class="ks-bild ks-r">' + img("bild-rolle", "rolle", "Team " + firma) + "</div>" : "") + "</div>", "ks-rolle");
-  if ((a = abschnitt("vorteile"))) sektion('<div class="ks-split ks-umg">' + (bild("bild-vorteile") ? '<div class="ks-bild ks-l">' + img("bild-vorteile", "vorteile", "Arbeiten bei " + firma) + "</div>" : "") + "<div>" + kopf(a) + absaetze(a) +
+  if ((a = abschnitt("eckdaten"))) html += '<section class="ks-eck" id="ks-mehr" data-ks-a="eckdaten"><div class="ks-wrap">' + liste("ks-eckdaten", a.punkte, function (x) { return icon(x[0]) + "<div><b>" + esc(x[1] || x[0]) + "</b>" + (x[2] ? "<p>" + esc(x[2]) + "</p>" : "") + "</div>"; }) + "</div></section>";
+  if ((a = abschnitt("unternehmen"))) sektion("unternehmen", kopf(a) + absaetze(a) + liste("ks-zahlen", a.punkte, function (x) { return "<b>" + esc(x[0]) + "</b><p>" + esc(x[1] || "") + "</p>"; }));
+  if ((a = abschnitt("rolle"))) sektion("rolle", '<div class="ks-split"><div>' + kopf(a) + absaetze(a) + liste("ks-punkte", a.punkte, function (x) { return "<span>" + esc(x.join(" | ")) + "</span>"; }) + "</div>" + (bild("bild-rolle") ? '<div class="ks-bild ks-r">' + img("bild-rolle", "rolle", "Team " + firma) + "</div>" : "") + "</div>", "ks-rolle");
+  if ((a = abschnitt("vorteile"))) sektion("vorteile", '<div class="ks-split ks-umg">' + (bild("bild-vorteile") ? '<div class="ks-bild ks-l">' + img("bild-vorteile", "vorteile", "Arbeiten bei " + firma) + "</div>" : "") + "<div>" + kopf(a) + absaetze(a) +
     liste("ks-top3", a.punkte.filter(mitStrich), function (x) { return icon(x[0]) + "<b>" + esc(x[1]) + "</b>"; }) +
     liste("ks-haken", a.punkte.filter(ohneStrich), function (x) { return icon("haken") + "<span>" + esc(x[0]) + "</span>"; }) + "</div></div>");
-  if ((a = abschnitt("profil"))) sektion(kopf(a) + absaetze(a) + liste("ks-profil", a.punkte, paar));
-  if ((a = abschnitt("alltag"))) sektion(kopf(a) + liste("ks-worte", a.text.join("|").split("|").map(function (x) { return x.trim(); }).filter(Boolean), esc) +
+  if ((a = abschnitt("profil"))) sektion("profil", kopf(a) + absaetze(a) + liste("ks-profil", a.punkte, paar));
+  if ((a = abschnitt("alltag"))) sektion("alltag", kopf(a) + liste("ks-worte", a.text.join("|").split("|").map(function (x) { return x.trim(); }).filter(Boolean), esc) +
     liste("ks-karten", a.punkte.filter(mitStrich), function (x, i) { return img("bild-alltag-" + (i + 1), "alltag" + (i + 1), x[0]) + "<div>" + paar(x) + "</div>"; }) +
     liste("ks-punkte ks-zwei", a.punkte.filter(ohneStrich), function (x) { return "<span>" + esc(x[0]) + "</span>"; }));
-  if ((a = abschnitt("ablauf"))) sektion(kopf(a) + absaetze(a) + liste("ks-schritte", a.punkte, function (x, i) { return '<i aria-hidden="true">' + (i + 1) + "</i>" + paar(x); }));
-  if ((a = abschnitt("antworten"))) sektion(kopf(a) + absaetze(a) + '<div class="ks-faq">' + a.punkte.map(function (x) { return "<details><summary>" + esc(x[0]) + "</summary><p>" + esc(x.slice(1).join(" | ")) + "</p></details>"; }).join("") + "</div>");
+  if ((a = abschnitt("ablauf"))) sektion("ablauf", kopf(a) + absaetze(a) + liste("ks-schritte", a.punkte, function (x, i) { return '<i aria-hidden="true">' + (i + 1) + "</i>" + paar(x); }));
+  if ((a = abschnitt("antworten"))) sektion("antworten", kopf(a) + absaetze(a) + '<div class="ks-faq">' + a.punkte.map(function (x) { return "<details><summary>" + esc(x[0]) + "</summary><p>" + esc(x.slice(1).join(" | ")) + "</p></details>"; }).join("") + "</div>");
   html += teile.join("");
-  if ((a = abschnitt("abschluss"))) html += '<section class="ks-ende"><div class="ks-wrap"><div>' + kopf(a) + absaetze(a) + "</div>" + cta("Jetzt bewerben", "Bewerbung fortsetzen") + "</div></section>";
+  if ((a = abschnitt("abschluss"))) html += '<section class="ks-ende" data-ks-a="abschluss"><div class="ks-wrap"><div>' + kopf(a) + absaetze(a) + "</div>" + cta("Jetzt bewerben", "Bewerbung fortsetzen") + "</div></section>";
   var imp = link("impressum-link"), ds = link("datenschutz-link");
   html += '</main><footer class="ks-fuss"><div class="ks-wrap">' + logo + "<span>" + esc(firma) + "</span><nav>" +
     (imp ? '<a href="' + esc(imp) + '" target="_blank" rel="noopener">Impressum</a>' : "") + (ds ? '<a href="' + esc(ds) + '" target="_blank" rel="noopener">Datenschutz</a>' : "") + "</nav></div></footer>";
@@ -159,16 +163,67 @@
   if (t("eigenes-css")) { var st = document.createElement("style"); st.textContent = t("eigenes-css"); document.head.appendChild(st); }
 
   /* ---------- Bedienung ---------- */
-  function melden(was) { window.parent.postMessage({ gj: was }, location.origin); }
+  function melden(was, ort) { window.parent.postMessage({ gj: was, ort: ort || "" }, location.origin); }
+  /* Messpunkt an die Ebene (nur im Funnel). Fehler bleiben folgenlos, die Seite darf davon nie abhaengen. */
+  function mess(was, wert) { if (!imFunnel) return; try { window.parent.postMessage({ gj: "karriere-mess", was: was, wert: String(wert).slice(0, 300) }, location.origin); } catch (e) {} }
   ks.addEventListener("click", function (e) {
+    var l = e.target.closest && e.target.closest(".ks-fuss nav a");
+    if (l) { mess("klick", /impressum/i.test(l.textContent) ? "impressum" : "datenschutz"); return; }
     var b = e.target.closest && e.target.closest("[data-ks]"); if (!b) return;
     var was = b.getAttribute("data-ks");
     /* kein Sprung per #anker: das gaebe im Funnel einen zusaetzlichen Zurueck-Schritt am Handy */
-    if (was === "mehr") { var m = document.getElementById("ks-mehr") || document.getElementById("ks-rolle"); if (m) m.scrollIntoView({ behavior: "smooth" }); return; }
-    if (imFunnel) { e.preventDefault(); melden(was === "weiter" ? "karriere-weiter" : "karriere-zurueck"); }
+    if (was === "mehr") { mess("klick", "mehr"); var m = document.getElementById("ks-mehr") || document.getElementById("ks-rolle"); if (m) m.scrollIntoView({ behavior: "smooth" }); return; }
+    if (imFunnel) {
+      e.preventDefault();
+      if (was === "weiter") melden("karriere-weiter", b.closest(".ks-top") ? "oben" : b.closest(".ks-ende") ? "ende" : "titel");
+      else melden("karriere-zurueck");
+    }
   });
   if (imFunnel) {
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") melden("karriere-zurueck"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") melden("karriere-zurueck", "esc"); });
     melden("karriere-bereit");
+    try { messen(); } catch (e) {}
+  }
+
+  /* ---------- Messpunkte (1.1.0): jeder hoechstens einmal je Seitenaufruf ---------- */
+  function messen() {
+    /* Die Ebene ist zu, wenn das Fenster keine Hoehe hat: dann nichts messen. */
+    function sichtbar() { return (window.innerHeight || 0) > 0; }
+    var marken = [25, 50, 75, 100], takt = 0;
+    function scrollen() {
+      var de = document.documentElement, hoch = Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0);
+      if (!sichtbar() || !hoch) return;
+      var p = ((window.pageYOffset || de.scrollTop || 0) + window.innerHeight) / hoch * 100;
+      while (marken.length && p >= marken[0] - 1) mess("scroll", marken.shift());   /* 1 Prozent Spiel: Rundung am Seitenende */
+    }
+    window.addEventListener("scroll", function () { if (!takt) takt = setTimeout(function () { takt = 0; scrollen(); }, 200); }, { passive: true });
+    setTimeout(scrollen, 1000);   /* was ohne Scrollen schon zu sehen ist */
+
+    /* Abschnitt gilt als gesehen, wenn er eine Sekunde lang zur Haelfte im Bild ist (oder das halbe Bild fuellt) */
+    if ("IntersectionObserver" in window) {
+      var warten = {}, stufen = [], i;
+      for (i = 0; i <= 20; i++) stufen.push(i / 20);
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (x) {
+          var n = x.target.getAttribute("data-ks-a");
+          var drin = x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= window.innerHeight * 0.5);
+          if (drin && !warten[n]) warten[n] = setTimeout(function () {
+            warten[n] = 0;
+            if (!sichtbar()) return;   /* Ebene inzwischen zu: beim naechsten Mal neu zaehlen */
+            mess("abschnitt", n); io.unobserve(x.target);
+          }, 1000);
+          if (!drin && warten[n]) { clearTimeout(warten[n]); warten[n] = 0; }
+        });
+      }, { threshold: stufen });
+      Array.prototype.forEach.call(ks.querySelectorAll("[data-ks-a]"), function (s) { io.observe(s); });
+    }
+
+    Array.prototype.forEach.call(ks.querySelectorAll(".ks-faq details"), function (dt) {
+      var gemeldet = false;
+      dt.addEventListener("toggle", function () {
+        if (!dt.open || gemeldet) return;
+        gemeldet = true; var su = dt.querySelector("summary"); mess("faq", su ? (su.textContent || "").replace(/\s+/g, " ").trim() : "");
+      });
+    });
   }
 })();

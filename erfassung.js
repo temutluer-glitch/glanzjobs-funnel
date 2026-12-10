@@ -1,4 +1,10 @@
-/* erfassung.js – Funnel-Erfassung (PROJ-30), Version 1.0.4 (2026-10-26)
+/* erfassung.js – Funnel-Erfassung (PROJ-30), Version 1.1.0 (2026-12-10)
+   1.1.0: Karriereseite (Ebene über dem Funnel, karriere-ebene.js ab 1.1): neue Ereignisart „karriere“ für geöffnet,
+          zurück, weiter, Scrolltiefe, gesehene Abschnitte, aufgeklappte häufige Fragen, Klicks und die aktive Lesezeit.
+          Solange die Ebene offen ist, steht die Uhr der Frage dahinter still (vorher zählte die Lesezeit zur Frage).
+          Messpunkte der Karriereseite werden bis zu 5 Sekunden gesammelt, damit eine gelesene Seite wenige Sendungen
+          kostet. Ohne Karriereseite ändert sich nichts. Die Annahmestelle muss die Art „karriere“ kennen (sonst weist
+          sie die ganze Sendung ab): erst die Annahmestelle ausrollen, dann dieses Skript.
    1.0.4: Nach einer Absage geht derselbe Besuch weiter (EC-16): Zurück-Knopf aus dem Zwischenspeicher des Browsers
           (pageshow persisted) oder Absage in neuem Tab (mittlere Maustaste, Strg-/Cmd-/Umschalt-/Alt-Klick). Vorher
           blieb die Erfassung nach jeder Absage stumm. Die mittlere Maustaste meldet jetzt auch eine Absage.
@@ -23,7 +29,7 @@
   "use strict";
   function start() {
   try {
-    var VERSION = "1.0.4";
+    var VERSION = "1.1.0";
     var LIVE = "bewerbung.glanzjobs.de", TESTADRESSE = "timurs-cool-site-da5d3f.webflow.io";
     var host = location.hostname, lokal = host === "127.0.0.1" || host === "localhost";
     if (host !== LIVE && host !== TESTADRESSE && !lokal) return;
@@ -104,12 +110,15 @@
     var DEF = pruefsumme(DEFINITION);
 
     /* ---------- Senden: sofort, gebündelt je Augenblick (AC-29) ---------- */
-    var nr = 0, warteschlange = [], uhr = null;
-    function melde(art, felder) {
+    var nr = 0, warteschlange = [], uhr = null, uhrSpaet = false;
+    /* spaet (nur Messpunkte der Karriereseite): bis zu 5 Sekunden sammeln. Kommt vorher eine gewöhnliche Meldung,
+       geht alles zusammen nach 250 ms raus; beim Verbergen oder Verlassen der Seite sofort (siehe unten). */
+    function melde(art, felder, spaet) {
       var e = { nr: nr++, art: art, t: Date.now() };
       if (felder) Object.keys(felder).forEach(function (k) { e[k] = felder[k]; });
       warteschlange.push(e);
-      if (!uhr) uhr = setTimeout(function () { senden(false); }, 250);
+      if (uhr && uhrSpaet && !spaet) { clearTimeout(uhr); uhr = null; }
+      if (!uhr) { uhrSpaet = !!spaet; uhr = setTimeout(function () { senden(false); }, spaet ? 5000 : 250); }
     }
     function senden(beimVerlassen) {
       if (uhr) { clearTimeout(uhr); uhr = null; }
@@ -127,9 +136,10 @@
 
     /* ---------- Aktive Zeit je Schritt (AC-13): zählt nur, solange die Seite sichtbar ist ---------- */
     /* fertig: Bewerbung abgeschickt, danach kommt nichts mehr. verlaesst: Absage im selben Tab, die Seite geht gleich weg. */
-    var aktuell = -1, sekunden = {}, seit = null, fertig = false, verlaesst = false;
+    /* kOffen: Die Karriereseite liegt als Ebene über dem Funnel; so lange steht die Uhr des Schritts still (1.1.0). */
+    var aktuell = -1, sekunden = {}, seit = null, fertig = false, verlaesst = false, kOffen = false;
     function zeitStoppen() { if (seit !== null && aktuell >= 0) sekunden[aktuell] = (sekunden[aktuell] || 0) + (performance.now() - seit) / 1000; seit = null; }
-    function zeitStarten() { if (document.visibilityState === "visible" && seit === null) seit = performance.now(); }
+    function zeitStarten() { if (!kOffen && document.visibilityState === "visible" && seit === null) seit = performance.now(); }
     function meldeZeit(i) {
       if (i < 0) return;
       zeitStoppen();
@@ -221,11 +231,47 @@
     }
     if (erfolg) new MutationObserver(pruefeErfolg).observe(erfolg, { attributes: true, attributeFilter: ["style", "class"] });
 
+    /* ---------- Karriereseite (1.1.0): Ebene über dem Funnel, gemeldet von karriere-ebene.js ab 1.1 ---------- */
+    /* Ereignisart „karriere“: schritt = was geschah (offen, zurueck, weiter, scroll, abschnitt, faq, klick, zeit),
+       antworten = Einzelheit (Name eines Abschnitts, Text einer häufigen Frage, Name eines Knopfs, Scroll-Marke: alles
+       Inhalt der Seite, nie eine Eingabe), sekunden = aktive Lesezeit dieser Öffnung, pos = Position der Frage dahinter.
+       Gehört zum selben Besuch (gleiche Sitzung, gleiche laufende Nummer). Liest nur das Fenster-Ereignis „gj-karriere“. */
+    var K_ENDE = { zurueck: 1, weiter: 1 }, K_MESS = { scroll: 1, abschnitt: 1, faq: 1, klick: 1 };
+    var kSeit = null, kSek = 0, kZahl = 0;
+    function kStoppen() { if (kSeit !== null) { kSek += (performance.now() - kSeit) / 1000; kSeit = null; } }
+    function kStarten() { if (kOffen && document.visibilityState === "visible" && kSeit === null) kSeit = performance.now(); }
+    function kPos() { return Math.min(Math.max(aktuell + 1, 0), 99); }
+    function kZeit() { return Math.round(kSek * 10) / 10; }
+    window.addEventListener("gj-karriere", function (ev) {
+      try {
+        var dt = ev && ev.detail; if (!dt || fertig || aktuell < 0) return;
+        var was = String(dt.was || ""), wert = String(dt.wert === undefined || dt.wert === null ? "" : dt.wert).slice(0, 300);
+        if (was === "offen") {
+          if (kOffen) return;
+          zeitStoppen(); kOffen = true; kSek = 0; kZahl = 0; kStarten();
+          melde("karriere", { schritt: "offen", pos: kPos() });
+        } else if (K_ENDE[was]) {
+          if (!kOffen) return;
+          kStoppen(); kOffen = false;
+          melde("karriere", { schritt: was, pos: kPos(), antworten: wert ? [wert] : [], sekunden: kZeit() });
+          zeitStarten();
+        } else if (K_MESS[was]) {
+          if (!kOffen || !wert || ++kZahl > 60) return;   /* Obergrenze je Öffnung, falls eine Seite Unsinn meldet */
+          melde("karriere", { schritt: was, pos: kPos(), antworten: [wert] }, true);
+        }
+      } catch (x) {}
+    });
+
     /* ---------- Verbergen und Verlassen (EC-2): Zeitstand und Rest sofort senden ---------- */
     document.addEventListener("visibilitychange", function () {
       try {
-        if (document.visibilityState === "hidden") { if (!fertig && !verlaesst) meldeZeit(aktuell); senden(true); }
-        else { verlaesst = false; zeitStarten(); }
+        if (document.visibilityState === "hidden") {
+          if (!fertig && !verlaesst) meldeZeit(aktuell);
+          /* Zeitstand der offenen Karriereseite: wer hier aussteigt, schickt keine Meldung „zurueck“ oder „weiter“ mehr */
+          if (kOffen && !fertig) { kStoppen(); melde("karriere", { schritt: "zeit", pos: kPos(), sekunden: kZeit() }); }
+          senden(true);
+        }
+        else { verlaesst = false; zeitStarten(); kStarten(); }
       } catch (x) {}
     });
     window.addEventListener("pagehide", function () { try { senden(true); } catch (x) {} });
