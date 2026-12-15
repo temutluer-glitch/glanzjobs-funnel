@@ -1,6 +1,10 @@
 /* GlanzJobs Bewerbungsfunnel: Laufzeit-Logik der Webflow-Vorlage "Stellen Template".
    Laedt VOR Formly (multi-step.js). Liest alles aus dem versteckten #gj-config (CMS-gebunden).
    Keine IP-Abfrage im Browser (Datenschutz). Praefix gj_.
+   Version 17.1 (2026-12-15): Die Zeilen "(c) Jahr Firma" und "Impressum / Datenschutz" in der Fusszeile entfallen (Wunsch Timur
+   15.12.2026: die Hinweiszeile darueber fuehrt bereits auf die Datenschutzhinweise fuer Bewerber). Der Platzhalter [data-gj=legal]
+   bleibt leer und verborgen; die Hinweiszeile [data-gj=ds-hinweis] steht unveraendert an derselben Stelle. Die CMS-Felder
+   impressum-link (data-k="imp") und datenschutz-link (data-k="ds") werden im Funnel nicht mehr angezeigt. Sonst alles wie Version 17.
    Version 17 (2026-12-10): Datenschutz-Links zeigen fest auf die Datenschutzhinweise fuer Bewerber der InnoSolv GmbH (Konstante DS_URL,
    https://bewerber-werk.de/datenschutz-bewerbung): der Link "Datenschutz" in der Fusszeile und der Link in der Hinweiszeile
    [data-gj=ds-hinweis]. Das CMS-Feld datenschutz-link (data-k="ds") wird dafuer nicht mehr verwendet. Impressum (weiter aus dem
@@ -144,19 +148,14 @@
     el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") restart(e); });
   });
 
-  /* ---------- Fusszeile: Copyright, Impressum, Datenschutz ---------- */
-  /* 17: Fuer die Bewerbung ist die InnoSolv GmbH (GlanzJobs) selbst verantwortlich. Beide Datenschutz-Links (Fusszeile und
-     Hinweiszeile) zeigen deshalb fest auf ihre Datenschutzhinweise fuer Bewerber, auf jeder Stelle gleich. Die Adresse steht nur
-     hier. Das Impressum bleibt das der Stelle (CMS-Feld impressum-link, Entscheidung Timur 10.12.2026). */
+  /* ---------- Fusszeile: Hinweiszeile ---------- */
+  /* 17: Fuer die Bewerbung ist die InnoSolv GmbH (GlanzJobs) selbst verantwortlich. Der Datenschutz-Link der Hinweiszeile zeigt
+     deshalb fest auf ihre Datenschutzhinweise fuer Bewerber, auf jeder Stelle gleich. Die Adresse steht nur hier.
+     17.1: Die Zeilen "(c) Jahr Firma" und "Impressum / Datenschutz" entfallen (Wunsch Timur 15.12.2026). Der Platzhalter
+     [data-gj=legal] der Vorlage bleibt leer und verborgen. */
   var DS_URL = "https://bewerber-werk.de/datenschutz-bewerbung";
   var legal = q('[data-gj="legal"]');
-  if (legal) {
-    var html = "© " + new Date().getFullYear() + " " + esc(C.firma || "GlanzJobs");
-    var links = "";
-    if (safeUrl(C.imp)) links += '<a href="' + esc(C.imp) + '" target="_blank" rel="noopener">Impressum</a>';
-    links += '<a href="' + DS_URL + '" target="_blank" rel="noopener">Datenschutz</a>';
-    legal.innerHTML = html + "<br>" + links;
-  }
+  if (legal) { legal.innerHTML = ""; legal.style.display = "none"; legal.setAttribute("aria-hidden", "true"); }
   /* 16: Kein Pflicht-Haken mehr. Das Kaestchen f-datenschutz bleibt im Formular (aeltere Pruefskripte), ist aber verborgen, nicht
      Pflicht und nie angehakt. Die Hinweiszeile mit Link auf die Datenschutzhinweise (seit 17: DS_URL) steht in der Fusszeile ueber
      dem Copyright (Wunsch Timur 23.11.), also auf jedem Schritt. */
@@ -693,7 +692,7 @@
   /* ---------- Verlassen-Warnung ---------- */
   var dirty = false, safe = false;
   ["pointerdown", "keydown", "input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { dirty = true; }, { capture: true, passive: true }); });
-  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="legal"] a, [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="tp-mehr"]')) safe = true; }, true);
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest('a[href*="/absage"], [type="submit"], [data-gj="ghost"], [data-gj="inno"], [data-gj="ds-hinweis"] a, [data-gj="tp-mehr"]')) safe = true; }, true);
   document.addEventListener("submit", function () { safe = true; }, true);
   window.addEventListener("beforeunload", function (e) { if (!dirty || safe) return; e.preventDefault(); e.returnValue = ""; });
 })();

@@ -133,7 +133,7 @@ section[data-gj=page]{display:block;min-height:100vh;padding:0 0 44px}
 
 /* Fusszeile */
 [data-gj=page] [data-gj=foot]{width:min(650px,calc(100% - 32px));margin:34px auto 0;text-align:center;color:var(--gj-muted);font-size:13px;line-height:1.8}
-[data-gj=page] [data-gj=legal] a{margin:0 8px;color:var(--gj-fg);text-decoration:none;font-weight:600}
+[data-gj=page] [data-gj=legal]{display:none}
 [data-gj=page] [data-gj=inno]{display:inline-block;margin:56px 0 0;line-height:1.6;color:var(--gj-fg);font-size:15px;font-weight:500;text-decoration:underline}
 [data-gj=page] [data-gj=fb]{margin:26px 0 0;line-height:1.7;color:var(--gj-faint);font-size:13px}
 
